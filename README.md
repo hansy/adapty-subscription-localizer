@@ -1,6 +1,6 @@
 # Adapty Subscription Localizer
 
-Turn your US subscription prices into local prices for 64 countries, based on what App Store users in each country actually pay.
+Convert US subscription prices into local prices for 64 countries, based on what App Store users in each country actually pay.
 
 Edit the US row and every country's weekly, monthly and annual price updates. Filter by country or region, sort by how far each country sits from the US, round to .99, and copy the table as CSV.
 
