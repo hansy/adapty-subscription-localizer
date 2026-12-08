@@ -57,7 +57,7 @@ function pickLang(){
 }
 function app(){
   return{
-    lang:pickLang(),p:BASE.slice(),r99:false,reg:'All',q:'',sk:'o',sd:1,pulse:false,pt:0,copied:'',dl:null,dlMsg:'',fmt:{},
+    lang:pickLang(),mp:0,p:BASE.slice(),r99:false,reg:'All',q:'',sk:'o',sd:1,pulse:false,pt:0,copied:'',dl:null,dlMsg:'',fmt:{},
     rows:DATA.map((r,i)=>({n:r[0],code:r[1],r:r[2],o:i,med:[r[3],r[4],r[5]],ix:[r[3]/BASE[0],r[4]/BASE[1],r[5]/BASE[2]],ln:r[0]})).filter(c=>c.code!=='US'),
     usName:'United States',
     get t(){return I18N[this.lang]},
@@ -76,6 +76,7 @@ function app(){
       this.rows.forEach(c=>c.ln=nm(c));this.usName=nm({n:'United States',code:'US'});
       this.fmt={money:new Intl.NumberFormat(L,{style:'currency',currency:'USD',currencyDisplay:'narrowSymbol'}),pct:new Intl.NumberFormat(L,{style:'percent',signDisplay:'exceptZero',maximumFractionDigits:0}),pl:new Intl.PluralRules(L),date:new Intl.DateTimeFormat(L,{month:'short',year:'numeric'})};
     },
+    pc(j){return j===this.mp?'':'max-md:hidden'},
     bump(){this.pulse=true;clearTimeout(this.pt);this.pt=setTimeout(()=>this.pulse=false,350)},
     conv(c,j){const v=(+this.p[j]||0)*c.ix[j];if(!(v>0))return 0;return this.r99?Math.max(.99,Math.round(v)-.01):v},
     money(v){return v>0?this.fmt.money.format(v):'–'},
@@ -164,35 +165,42 @@ function app(){
       </div>
     </div>
 
-    <div class="overflow-auto max-h-[75vh]">
+    <div class="md:overflow-auto md:max-h-[75vh]">
       <table class="w-full text-sm">
         <thead class="sticky top-0 z-10">
           <tr class="bg-zinc-50 dark:bg-zinc-900 text-xs text-zinc-700 dark:text-zinc-200">
             <th class="sticky left-0 bg-zinc-50 dark:bg-zinc-900"></th>
             <th class="hidden xl:table-cell"></th>
             <template x-for="pl in t.plans" :key="pl">
-              <th colspan="2" class="whitespace-nowrap pt-3 px-3 font-semibold border-l border-zinc-200 dark:border-zinc-800" x-text="pl"></th>
+              <th colspan="2" class="hidden md:table-cell whitespace-nowrap pt-3 px-3 font-semibold border-l border-zinc-200 dark:border-zinc-800" x-text="pl"></th>
             </template>
+            <th colspan="2" class="md:hidden px-3 pt-3">
+              <div class="flex rounded-lg bg-zinc-200/70 dark:bg-zinc-800 p-1" role="tablist">
+                <template x-for="(pl,i) in t.plans" :key="'m'+i">
+                  <button type="button" role="tab" @click="mp=i" :aria-selected="mp===i" :class="mp===i?'bg-white dark:bg-zinc-950 shadow-sm text-zinc-900 dark:text-white':'text-zinc-500'" class="flex-1 rounded-md px-2 py-1.5 text-xs font-semibold" x-text="pl"></button>
+                </template>
+              </div>
+            </th>
           </tr>
           <tr class="bg-zinc-50 dark:bg-zinc-900 text-xs text-zinc-500 border-b border-zinc-200 dark:border-zinc-800">
             <th class="sticky left-0 bg-zinc-50 dark:bg-zinc-900 text-left px-4 py-2 font-medium"><button @click="sortBy('n')"><span x-text="t.country"></span> <span x-text="arrow('n')"></span></button></th>
             <th class="hidden xl:table-cell text-left px-3 py-2 font-medium"><button @click="sortBy('r')"><span x-text="t.region"></span> <span x-text="arrow('r')"></span></button></th>
-            <th class="text-right px-3 py-2 font-medium border-l border-zinc-200 dark:border-zinc-800 whitespace-nowrap"><button @click="sortBy('i0')"><span x-text="t.vs"></span> <span x-text="arrow('i0')"></span></button></th>
-            <th class="text-right px-3 py-2 font-medium" x-text="t.price"></th>
-            <th class="text-right px-3 py-2 font-medium border-l border-zinc-200 dark:border-zinc-800 whitespace-nowrap"><button @click="sortBy('i1')"><span x-text="t.vs"></span> <span x-text="arrow('i1')"></span></button></th>
-            <th class="text-right px-3 py-2 font-medium" x-text="t.price"></th>
-            <th class="text-right px-3 py-2 font-medium border-l border-zinc-200 dark:border-zinc-800 whitespace-nowrap"><button @click="sortBy('i2')"><span x-text="t.vs"></span> <span x-text="arrow('i2')"></span></button></th>
-            <th class="text-right px-3 py-2 pr-4 font-medium" x-text="t.price"></th>
+            <th :class="pc(0)" class="text-right px-3 py-2 font-medium border-l border-zinc-200 dark:border-zinc-800 whitespace-nowrap"><button @click="sortBy('i0')"><span x-text="t.vs"></span> <span x-text="arrow('i0')"></span></button></th>
+            <th :class="pc(0)" class="text-right px-3 py-2 font-medium" x-text="t.price"></th>
+            <th :class="pc(1)" class="text-right px-3 py-2 font-medium border-l border-zinc-200 dark:border-zinc-800 whitespace-nowrap"><button @click="sortBy('i1')"><span x-text="t.vs"></span> <span x-text="arrow('i1')"></span></button></th>
+            <th :class="pc(1)" class="text-right px-3 py-2 font-medium" x-text="t.price"></th>
+            <th :class="pc(2)" class="text-right px-3 py-2 font-medium border-l border-zinc-200 dark:border-zinc-800 whitespace-nowrap"><button @click="sortBy('i2')"><span x-text="t.vs"></span> <span x-text="arrow('i2')"></span></button></th>
+            <th :class="pc(2)" class="text-right px-3 py-2 pr-4 font-medium" x-text="t.price"></th>
           </tr>
           <tr class="bg-blue-50 dark:bg-blue-950 border-b-2 border-blue-200 dark:border-blue-900">
             <td class="sticky left-0 bg-blue-50 dark:bg-blue-950 px-4 py-2 font-semibold whitespace-nowrap"><span x-text="usName"></span><span class="xl:hidden block text-xs font-normal text-zinc-500" x-text="regName('North America')"></span></td>
             <td class="hidden xl:table-cell px-3 py-2 text-zinc-500 whitespace-nowrap" x-text="regName('North America')"></td>
-            <td class="border-l border-blue-200/70 dark:border-blue-900"></td>
-            <td class="px-2 py-1.5"><label class="ml-auto flex w-24 items-center rounded-md border border-blue-300 dark:border-blue-800 bg-white dark:bg-zinc-900 px-2 py-1 shadow-sm focus-within:ring-2 focus-within:ring-blue-500"><span class="text-zinc-400">$</span><input id="p0" type="number" inputmode="decimal" min="0" step="0.01" x-model.number="p[0]" :aria-label="t.plans[0]+' · '+t.usPrice" class="num w-full bg-transparent text-right font-semibold outline-none text-base sm:text-sm"></label></td>
-            <td class="border-l border-blue-200/70 dark:border-blue-900"></td>
-            <td class="px-2 py-1.5"><label class="ml-auto flex w-24 items-center rounded-md border border-blue-300 dark:border-blue-800 bg-white dark:bg-zinc-900 px-2 py-1 shadow-sm focus-within:ring-2 focus-within:ring-blue-500"><span class="text-zinc-400">$</span><input id="p1" type="number" inputmode="decimal" min="0" step="0.01" x-model.number="p[1]" :aria-label="t.plans[1]+' · '+t.usPrice" class="num w-full bg-transparent text-right font-semibold outline-none text-base sm:text-sm"></label></td>
-            <td class="border-l border-blue-200/70 dark:border-blue-900"></td>
-            <td class="px-2 py-1.5 pr-4"><label class="ml-auto flex w-24 items-center rounded-md border border-blue-300 dark:border-blue-800 bg-white dark:bg-zinc-900 px-2 py-1 shadow-sm focus-within:ring-2 focus-within:ring-blue-500"><span class="text-zinc-400">$</span><input id="p2" type="number" inputmode="decimal" min="0" step="0.01" x-model.number="p[2]" :aria-label="t.plans[2]+' · '+t.usPrice" class="num w-full bg-transparent text-right font-semibold outline-none text-base sm:text-sm"></label></td>
+            <td :class="pc(0)" class="border-l border-blue-200/70 dark:border-blue-900"></td>
+            <td :class="pc(0)" class="px-2 py-1.5"><label class="ml-auto flex w-24 items-center rounded-md border border-blue-300 dark:border-blue-800 bg-white dark:bg-zinc-900 px-2 py-1 shadow-sm focus-within:ring-2 focus-within:ring-blue-500"><span class="text-zinc-400">$</span><input id="p0" type="number" inputmode="decimal" min="0" step="0.01" x-model.number="p[0]" :aria-label="t.plans[0]+' · '+t.usPrice" class="num w-full bg-transparent text-right font-semibold outline-none text-base sm:text-sm"></label></td>
+            <td :class="pc(1)" class="border-l border-blue-200/70 dark:border-blue-900"></td>
+            <td :class="pc(1)" class="px-2 py-1.5"><label class="ml-auto flex w-24 items-center rounded-md border border-blue-300 dark:border-blue-800 bg-white dark:bg-zinc-900 px-2 py-1 shadow-sm focus-within:ring-2 focus-within:ring-blue-500"><span class="text-zinc-400">$</span><input id="p1" type="number" inputmode="decimal" min="0" step="0.01" x-model.number="p[1]" :aria-label="t.plans[1]+' · '+t.usPrice" class="num w-full bg-transparent text-right font-semibold outline-none text-base sm:text-sm"></label></td>
+            <td :class="pc(2)" class="border-l border-blue-200/70 dark:border-blue-900"></td>
+            <td :class="pc(2)" class="px-2 py-1.5 pr-4"><label class="ml-auto flex w-24 items-center rounded-md border border-blue-300 dark:border-blue-800 bg-white dark:bg-zinc-900 px-2 py-1 shadow-sm focus-within:ring-2 focus-within:ring-blue-500"><span class="text-zinc-400">$</span><input id="p2" type="number" inputmode="decimal" min="0" step="0.01" x-model.number="p[2]" :aria-label="t.plans[2]+' · '+t.usPrice" class="num w-full bg-transparent text-right font-semibold outline-none text-base sm:text-sm"></label></td>
           </tr>
         </thead>
         <tbody class="divide-y divide-zinc-100 dark:divide-zinc-800/70">
@@ -200,18 +208,18 @@ function app(){
             <tr class="group hover:bg-zinc-50 dark:hover:bg-zinc-800/50">
               <td class="sticky left-0 bg-white dark:bg-zinc-900 group-hover:bg-zinc-50 dark:group-hover:bg-zinc-800 px-4 py-2 font-medium whitespace-nowrap"><span x-text="c.ln"></span><span class="xl:hidden block text-xs font-normal text-zinc-500" x-text="regName(c.r)"></span></td>
               <td class="hidden xl:table-cell px-3 py-2 text-zinc-500 whitespace-nowrap" x-text="regName(c.r)"></td>
-              <td class="px-3 py-2 border-l border-zinc-100 dark:border-zinc-800" :title="t.median+': '+money(c.med[0])">
+              <td :class="pc(0)" class="px-3 py-2 border-l border-zinc-100 dark:border-zinc-800" :title="t.median+': '+money(c.med[0])">
                 <div class="flex items-center justify-end gap-2"><span class="relative hidden sm:block h-1.5 w-16 rounded-full bg-zinc-100 dark:bg-zinc-800"><span class="absolute left-1/2 -top-0.5 h-2.5 w-px bg-zinc-300 dark:bg-zinc-600"></span><span class="absolute inset-y-0 rounded-full" :class="barTone(c.ix[0])" :style="bar(c.ix[0])"></span></span><span class="num w-12 text-right font-medium whitespace-nowrap" :class="tone(c.ix[0])" x-text="dev(c.ix[0])"></span></div>
               </td>
-              <td class="px-3 py-2 text-right num font-semibold whitespace-nowrap transition-colors duration-300" :class="pulse&&'bg-blue-50 dark:bg-blue-950/50'" x-text="money(conv(c,0))"></td>
-              <td class="px-3 py-2 border-l border-zinc-100 dark:border-zinc-800" :title="t.median+': '+money(c.med[1])">
+              <td class="px-3 py-2 text-right num font-semibold whitespace-nowrap transition-colors duration-300" :class="(pulse?'bg-blue-50 dark:bg-blue-950/50 ':'')+pc(0)" x-text="money(conv(c,0))"></td>
+              <td :class="pc(1)" class="px-3 py-2 border-l border-zinc-100 dark:border-zinc-800" :title="t.median+': '+money(c.med[1])">
                 <div class="flex items-center justify-end gap-2"><span class="relative hidden sm:block h-1.5 w-16 rounded-full bg-zinc-100 dark:bg-zinc-800"><span class="absolute left-1/2 -top-0.5 h-2.5 w-px bg-zinc-300 dark:bg-zinc-600"></span><span class="absolute inset-y-0 rounded-full" :class="barTone(c.ix[1])" :style="bar(c.ix[1])"></span></span><span class="num w-12 text-right font-medium whitespace-nowrap" :class="tone(c.ix[1])" x-text="dev(c.ix[1])"></span></div>
               </td>
-              <td class="px-3 py-2 text-right num font-semibold whitespace-nowrap transition-colors duration-300" :class="pulse&&'bg-blue-50 dark:bg-blue-950/50'" x-text="money(conv(c,1))"></td>
-              <td class="px-3 py-2 border-l border-zinc-100 dark:border-zinc-800" :title="t.median+': '+money(c.med[2])">
+              <td class="px-3 py-2 text-right num font-semibold whitespace-nowrap transition-colors duration-300" :class="(pulse?'bg-blue-50 dark:bg-blue-950/50 ':'')+pc(1)" x-text="money(conv(c,1))"></td>
+              <td :class="pc(2)" class="px-3 py-2 border-l border-zinc-100 dark:border-zinc-800" :title="t.median+': '+money(c.med[2])">
                 <div class="flex items-center justify-end gap-2"><span class="relative hidden sm:block h-1.5 w-16 rounded-full bg-zinc-100 dark:bg-zinc-800"><span class="absolute left-1/2 -top-0.5 h-2.5 w-px bg-zinc-300 dark:bg-zinc-600"></span><span class="absolute inset-y-0 rounded-full" :class="barTone(c.ix[2])" :style="bar(c.ix[2])"></span></span><span class="num w-12 text-right font-medium whitespace-nowrap" :class="tone(c.ix[2])" x-text="dev(c.ix[2])"></span></div>
               </td>
-              <td class="px-3 py-2 pr-4 text-right num font-semibold whitespace-nowrap transition-colors duration-300" :class="pulse&&'bg-blue-50 dark:bg-blue-950/50'" x-text="money(conv(c,2))"></td>
+              <td class="px-3 py-2 pr-4 text-right num font-semibold whitespace-nowrap transition-colors duration-300" :class="(pulse?'bg-blue-50 dark:bg-blue-950/50 ':'')+pc(2)" x-text="money(conv(c,2))"></td>
             </tr>
           </template>
           <tr x-show="!list.length" x-cloak><td colspan="8" class="px-4 py-10 text-center text-zinc-500" x-text="t.none"></td></tr>
