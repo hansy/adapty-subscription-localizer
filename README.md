@@ -2,7 +2,9 @@
 
 Turn your US subscription prices into local prices for 64 countries, based on what App Store users in each country actually pay.
 
-Edit the US row and every country's weekly, monthly and annual price updates. Search, filter by region, sort by how far each country sits from the US, round to .99, and copy the table as CSV.
+Edit the US row and every country's weekly, monthly and annual price updates. Filter by country or region, sort by how far each country sits from the US, round to .99, and copy the table as CSV.
+
+The interface is available in English, Spanish, Portuguese, French, German, Italian, Japanese, Korean, Simplified Chinese and Russian. Country names, prices and percentages are formatted for the chosen language.
 
 ## Data
 
